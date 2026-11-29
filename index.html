@@ -604,14 +604,27 @@
 
     let appState = JSON.parse(JSON.stringify(FALLBACK_DATA));
 
+    // Render fallback immediately so cards are NEVER blank
+    renderAll();
+
     async function loadLiveCatalog() {
       try {
         const res = await fetch(`games.json?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          appState = await res.json();
+        if (!res.ok) return;
+        const data = await res.json();
+        // Only apply games.json if it contains a valid non-empty games array
+        if (data && Array.isArray(data.games) && data.games.length > 0) {
+          appState = {
+            siteName: data.siteName || FALLBACK_DATA.siteName,
+            tagline: data.tagline || FALLBACK_DATA.tagline,
+            currentDay: Number(data.currentDay) || 1,
+            games: data.games
+          };
+          renderAll();
         }
-      } catch (e) {}
-      renderAll();
+      } catch (e) {
+        // Keep FALLBACK_DATA if games.json is missing or invalid
+      }
     }
 
     // Subtle Synth Audio Feedback
@@ -655,7 +668,7 @@
       document.getElementById("progressPill").textContent = `${appState.games.length} / 100 LIVE`;
 
       const featured =
-        appState.games.find(g => g.day === Number(appState.currentDay)) ||
+        appState.games.find(g => Number(g.day) === Number(appState.currentDay)) ||
         appState.games[0];
 
       if (featured) {
@@ -675,12 +688,12 @@
       const grid = document.getElementById("gamesGrid");
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      const sorted = [...appState.games].sort((a, b) => b.day - a.day);
+      const sorted = [...appState.games].sort((a, b) => Number(b.day) - Number(a.day));
       const filtered = sorted.filter(g => {
         const matchCat = activeCategory === "All" || g.category === activeCategory;
         const matchText =
-          g.title.toLowerCase().includes(q) ||
-          g.desc.toLowerCase().includes(q) ||
+          (g.title || "").toLowerCase().includes(q) ||
+          (g.desc || "").toLowerCase().includes(q) ||
           `day ${g.day}`.includes(q);
         return matchCat && matchText;
       });
@@ -695,10 +708,10 @@
           <div>
             <div class="card-top">
               <span class="day-tag">Day ${g.day}</span>
-              <span class="cat-tag">${g.category}</span>
+              <span class="cat-tag">${g.category || "Arcade"}</span>
             </div>
             <h3>${g.title}</h3>
-            <p>${g.desc}</p>
+            <p>${g.desc || ""}</p>
           </div>
           <div class="card-actions">
             <button class="btn-play" onclick="openGame(${g.day})">▶ Play Now</button>
@@ -714,18 +727,4 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user" },
-          audio: false
-        });
-        // Release immediately so the game iframe can claim the camera cleanly
-        stream.getTracks().forEach(track => track.stop());
-      } catch (err) {
-        // User denied or no camera available; game still loads with touch/key fallback
-      }
-    }
-
-    // Fullscreen Game Player
-    const overlay = document.getElementById("playerOverlay");
-    const gameFrame = document.getElementById("gameFrame");
-    const frameLoader = document.getElementById("frameLoader");
-    const playerTitle = document.getElementById("playerTitle");
-    const fsBtn = document.getElementById("fsBt
+          
