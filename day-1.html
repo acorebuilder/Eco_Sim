@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EcoSim Day 1 — Hand-Gesture Neon Snake</title>
-  <!-- MediaPipe Hands for real-time webcam/front-camera gesture tracking -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <title>EcoSim Day 1 — Gesture Neon Snake</title>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous" defer></script>
   <style>
     :root {
       --bg: #030712;
-      --panel: rgba(15, 23, 42, 0.85);
+      --panel: rgba(15, 23, 42, 0.88);
       --border: rgba(34, 211, 238, 0.25);
       --accent: #22d3ee;
       --emerald: #10b981;
@@ -40,7 +39,6 @@
       padding: 10px;
     }
 
-    /* Top HUD */
     .hud {
       width: 100%;
       max-width: 560px;
@@ -74,7 +72,6 @@
       letter-spacing: 0.06em;
     }
 
-    /* Main Arena Container */
     .arena-wrap {
       position: relative;
       display: flex;
@@ -94,7 +91,6 @@
       display: block;
     }
 
-    /* Corner Webcam Preview */
     .cam-pip {
       position: absolute;
       bottom: 12px;
@@ -128,17 +124,16 @@
       font-size: 0.6rem;
       font-weight: 800;
       text-align: center;
-      background: rgba(2, 6, 23, 0.75);
+      background: rgba(2, 6, 23, 0.78);
       color: var(--emerald);
       border-radius: 4px;
       padding: 1px 3px;
     }
 
-    /* Start / Game Over Overlay */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(3, 7, 18, 0.86);
+      background: rgba(3, 7, 18, 0.88);
       backdrop-filter: blur(6px);
       border-radius: 16px;
       display: flex;
@@ -163,8 +158,19 @@
       font-size: 0.86rem;
       color: var(--muted);
       max-width: 320px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       line-height: 1.45;
+    }
+
+    .perm-banner {
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
     }
 
     .guide-pills {
@@ -211,7 +217,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Compact Touch D-Pad Fallback */
     .dpad {
       display: grid;
       grid-template-columns: repeat(3, 52px);
@@ -249,31 +254,29 @@
   <div class="arena-wrap" id="arenaWrap">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Live Hand Tracking PIP -->
     <div class="cam-pip" id="camPip">
       <video id="webcam" playsinline muted></video>
       <canvas id="camCanvas" width="160" height="120"></canvas>
-      <div class="cam-status" id="camStatus">CAM OFF</div>
+      <div class="cam-status" id="camStatus">ASKING CAM...</div>
     </div>
 
-    <!-- Start / Game Over Overlay -->
     <div class="overlay" id="overlay">
       <h1 id="overlayTitle">Gesture Neon Snake</h1>
       <p id="overlayDesc">Point your index finger <b>Up, Down, Left, or Right</b> in front of the camera to steer the snake.</p>
+      <div class="perm-banner" id="permBanner">📷 Requesting camera permission...</div>
       <div class="guide-pills">
-        <span class="g-pill">☝️ Point Up</span>
-        <span class="g-pill">👇 Point Down</span>
-        <span class="g-pill">👈 Point Left</span>
-        <span class="g-pill">👉 Point Right</span>
+        <span class="g-pill">☝️ Up</span>
+        <span class="g-pill">👇 Down</span>
+        <span class="g-pill">👈 Left</span>
+        <span class="g-pill">👉 Right</span>
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary" id="startCamBtn">📷 Start with Hand Gesture</button>
-        <button class="btn btn-secondary" id="startTouchBtn">🎮 Play Touch / Keys</button>
+        <button class="btn btn-primary" id="startCamBtn">▶ Start Game</button>
+        <button class="btn btn-secondary" id="grantCamBtn">📷 Allow Camera</button>
       </div>
     </div>
   </div>
 
-  <!-- Touch D-Pad Fallback -->
   <div class="dpad">
     <div></div>
     <button class="d-btn" onclick="queueDir(0, -1)">▲</button>
@@ -294,13 +297,13 @@
     const overlay = document.getElementById("overlay");
     const overlayTitle = document.getElementById("overlayTitle");
     const overlayDesc = document.getElementById("overlayDesc");
+    const permBanner = document.getElementById("permBanner");
 
     const videoEl = document.getElementById("webcam");
     const camCanvas = document.getElementById("camCanvas");
     const camCtx = camCanvas.getContext("2d");
     const camStatus = document.getElementById("camStatus");
 
-    // Responsive Square Grid Setup
     const GRID = 20;
     let TILE = 18;
 
@@ -315,7 +318,6 @@
     resizeBoard();
     window.addEventListener("resize", resizeBoard);
 
-    // Web Audio Sound Effects (Unlocked on user gesture)
     let audioCtx = null;
     function beep(freq, dur = 0.1, type = "sine") {
       try {
@@ -334,7 +336,6 @@
       } catch (e) {}
     }
 
-    // Mobile-safe rounded rectangle helper (avoids ctx.roundRect incompatibility)
     function drawRoundedBox(context, x, y, w, h, r) {
       context.beginPath();
       context.moveTo(x + r, y);
@@ -350,7 +351,6 @@
       context.fill();
     }
 
-    // Snake Game State
     let snake = [];
     let dir = { x: 1, y: 0 };
     let nextDir = { x: 1, y: 0 };
@@ -361,10 +361,9 @@
 
     let running = false;
     let lastStep = 0;
-    let stepInterval = 165; // Comfortable pace for hand gesture reaction
+    let stepInterval = 165;
 
     function queueDir(nx, ny) {
-      // Prevent 180-degree instant self-collision
       if (nx === -dir.x && ny === -dir.y) return;
       nextDir = { x: nx, y: ny };
     }
@@ -408,7 +407,7 @@
         bestVal.textContent = bestScore;
       }
       overlayTitle.textContent = "Game Over!";
-      overlayDesc.innerHTML = `Final Score: <b>${score}</b> • Best: <b>${bestScore}</b><br>Point your finger to steer on the next run.`;
+      overlayDesc.innerHTML = `Final Score: <b>${score}</b> • Best: <b>${bestScore}</b>`;
       overlay.style.display = "flex";
     }
 
@@ -416,7 +415,6 @@
       dir = nextDir;
       const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
-      // Wrap around walls for smooth gesture play, or collide with self
       if (head.x < 0) head.x = GRID - 1;
       if (head.x >= GRID) head.x = 0;
       if (head.y < 0) head.y = GRID - 1;
@@ -444,7 +442,6 @@
       ctx.fillStyle = "#070d19";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Subtle Grid Lines
       ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
       ctx.lineWidth = 1;
       for (let i = 1; i < GRID; i++) {
@@ -458,7 +455,6 @@
         ctx.stroke();
       }
 
-      // Draw Glowing Food Orb
       const fx = food.x * TILE + TILE / 2;
       const fy = food.y * TILE + TILE / 2;
       ctx.fillStyle = "#f43f5e";
@@ -466,7 +462,6 @@
       ctx.arc(fx, fy, TILE * 0.36, 0, Math.PI * 2);
       ctx.fill();
 
-      // Draw Snake
       snake.forEach((seg, idx) => {
         ctx.fillStyle = idx === 0 ? "#22d3ee" : "#10b981";
         const pad = idx === 0 ? 1 : 2;
@@ -494,51 +489,74 @@
     }
 
     // =================================================================
-    // HAND GESTURE RECOGNITION (MediaPipe Hands)
+    // PROACTIVE CAMERA PERMISSION & HAND TRACKING
     // =================================================================
     let cameraActive = false;
     let handsModel = null;
 
     async function initHandGestureCamera() {
+      if (cameraActive) return;
       try {
-        camStatus.textContent = "STARTING...";
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: 320, height: 240 },
-          audio: false
-        });
-        videoEl.srcObject = stream;
-        await videoEl.play();
+        camStatus.textContent = "ASKING CAM...";
+        permBanner.textContent = "📷 Please allow camera access when prompted...";
 
-        if (typeof Hands === "undefined") {
-          camStatus.textContent = "AI LIB OFFLINE";
-          return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera API unavailable");
         }
 
-        handsModel = new Hands({
-          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 } },
+          audio: false
         });
 
-        handsModel.setOptions({
-          maxNumHands: 1,
-          modelComplexity: 0, // Fastest inference for mobile devices
-          minDetectionConfidence: 0.6,
-          minTrackingConfidence: 0.55
-        });
-
-        handsModel.onResults(onHandResults);
+        videoEl.srcObject = stream;
+        await videoEl.play();
         cameraActive = true;
-        camStatus.textContent = "TRACKING";
-        processCameraFrame();
+
+        permBanner.textContent = "✅ Camera ready! Show your hand to steer.";
+        permBanner.style.color = "#10b981";
+        camStatus.textContent = "LOADING AI...";
+
+        setupHandsModel();
       } catch (err) {
-        camStatus.textContent = "NO CAM ACCESS";
+        camStatus.textContent = "CAM BLOCKED";
+        permBanner.textContent = "⚠️ Camera blocked — use D-pad, swipe, or arrow keys.";
+        permBanner.style.color = "#f97316";
         gestureDirBadge.textContent = "MODE: TOUCH/KEYS";
       }
     }
 
+    function setupHandsModel() {
+      if (typeof Hands === "undefined") {
+        // Retry briefly while deferred CDN script finishes loading
+        setTimeout(setupHandsModel, 300);
+        return;
+      }
+
+      handsModel = new Hands({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+      });
+
+      handsModel.setOptions({
+        maxNumHands: 1,
+        modelComplexity: 0,
+        minDetectionConfidence: 0.6,
+        minTrackingConfidence: 0.55
+      });
+
+      handsModel.onResults(onHandResults);
+      camStatus.textContent = "TRACKING";
+      processCameraFrame();
+    }
+
     async function processCameraFrame() {
       if (!cameraActive) return;
-      if (videoEl.readyState >= 2 && handsModel) {
-        await handsModel.send({ image: videoEl });
+      if (videoEl.readyState >= 2) {
+        if (handsModel) {
+          await handsModel.send({ image: videoEl });
+        } else {
+          camCtx.drawImage(videoEl, 0, 0, camCanvas.width, camCanvas.height);
+        }
       }
       requestAnimationFrame(processCameraFrame);
     }
@@ -554,12 +572,9 @@
 
       camStatus.textContent = "LOCKED";
       const lm = results.multiHandLandmarks[0];
-
-      // Landmark 0 = Wrist, Landmark 5 = Index Base (MCP), Landmark 8 = Index Tip
       const base = lm[5];
       const tip = lm[8];
 
-      // Draw pointer vector on PIP preview
       camCtx.strokeStyle = "#22d3ee";
       camCtx.lineWidth = 3;
       camCtx.beginPath();
@@ -572,7 +587,6 @@
       camCtx.arc(tip.x * camCanvas.width, tip.y * camCanvas.height, 5, 0, Math.PI * 2);
       camCtx.fill();
 
-      // Mirror X because front camera is horizontally mirrored for natural user steering
       const dx = -(tip.x - base.x);
       const dy = tip.y - base.y;
       const deadzone = 0.065;
@@ -598,18 +612,15 @@
       }
     }
 
-    // Buttons
     document.getElementById("startCamBtn").addEventListener("click", async () => {
       if (!cameraActive) await initHandGestureCamera();
       startGame();
     });
 
-    document.getElementById("startTouchBtn").addEventListener("click", () => {
-      gestureDirBadge.textContent = "MODE: TOUCH/KEYS";
-      startGame();
+    document.getElementById("grantCamBtn").addEventListener("click", async () => {
+      await initHandGestureCamera();
     });
 
-    // Keyboard Controls
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowUp" || e.key === "w") queueDir(0, -1);
       if (e.key === "ArrowDown" || e.key === "s") queueDir(0, 1);
@@ -617,7 +628,6 @@
       if (e.key === "ArrowRight" || e.key === "d") queueDir(1, 0);
     });
 
-    // Touch Swipe Controls on Canvas
     let touchStartX = 0;
     let touchStartY = 0;
     canvas.addEventListener("touchstart", (e) => {
@@ -634,6 +644,8 @@
     }, { passive: true });
 
     render();
+    // Ask camera permission beforehand immediately on page load
+    initHandGestureCamera();
   </script>
 </body>
 </html>
