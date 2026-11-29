@@ -390,7 +390,7 @@
     .player-overlay {
       position: fixed;
       inset: 0;
-      background: #000;
+      background: #030712;
       z-index: 100;
       display: none;
       flex-direction: column;
@@ -451,7 +451,25 @@
       flex: 1;
       width: 100%;
       height: 100%;
-      background: #000;
+      background: #030712;
+      position: relative;
+    }
+
+    .frame-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 20px;
+      z-index: 1;
+      pointer-events: none;
     }
 
     iframe {
@@ -459,6 +477,8 @@
       height: 100%;
       border: none;
       display: block;
+      position: relative;
+      z-index: 2;
     }
 
     .player-overlay.pseudo-fs .player-bar {
@@ -560,7 +580,8 @@
       </div>
     </div>
     <div class="frame-wrap">
-      <iframe id="gameFrame" allow="fullscreen; autoplay; camera" allowfullscreen></iframe>
+      <div class="frame-loader" id="frameLoader">Loading game...</div>
+      <iframe id="gameFrame" allow="camera *; microphone *; fullscreen *; autoplay *" allowfullscreen></iframe>
     </div>
   </div>
 
@@ -575,7 +596,8 @@
           title: "Gesture Neon Snake",
           category: "Arcade",
           desc: "Point your index finger Up, Down, Left, or Right in front of the camera to steer the snake in real time.",
-          file: "day-1.html"
+          file: "day-1.html",
+          needsCamera: true
         }
       ]
     };
@@ -686,139 +708,24 @@
       `).join("");
     }
 
+    // Request camera permission beforehand on top-level domain
+    async function requestCameraPermissionFirst() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: false
+        });
+        // Release immediately so the game iframe can claim the camera cleanly
+        stream.getTracks().forEach(track => track.stop());
+      } catch (err) {
+        // User denied or no camera available; game still loads with touch/key fallback
+      }
+    }
+
     // Fullscreen Game Player
     const overlay = document.getElementById("playerOverlay");
     const gameFrame = document.getElementById("gameFrame");
+    const frameLoader = document.getElementById("frameLoader");
     const playerTitle = document.getElementById("playerTitle");
-    const fsBtn = document.getElementById("fsBtn");
-
-    function openGame(dayNum) {
-      const game = appState.games.find(g => g.day === dayNum);
-      if (!game) return;
-      playTone(480);
-      addScore(25);
-      currentFile = game.file;
-      playerTitle.textContent = `${appState.siteName} • Day ${game.day} — ${game.title}`;
-      gameFrame.src = game.file;
-      overlay.classList.add("open");
-      document.body.style.overflow = "hidden";
-    }
-
-    function closeGame() {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-      overlay.classList.remove("open", "pseudo-fs");
-      gameFrame.src = "";
-      document.body.style.overflow = "";
-      playTone(220);
-    }
-
-    fsBtn.addEventListener("click", async () => {
-      playTone(580);
-      try {
-        if (!document.fullscreenElement) {
-          if (overlay.requestFullscreen) await overlay.requestFullscreen();
-          else if (overlay.webkitRequestFullscreen) await overlay.webkitRequestFullscreen();
-          overlay.classList.add("pseudo-fs");
-          fsBtn.textContent = "⛶ Exit FS";
-        } else {
-          await document.exitFullscreen();
-          overlay.classList.remove("pseudo-fs");
-          fsBtn.textContent = "⛶ Fullscreen";
-        }
-      } catch (e) {
-        overlay.classList.toggle("pseudo-fs");
-        fsBtn.textContent = overlay.classList.contains("pseudo-fs") ? "⛶ Exit FS" : "⛶ Fullscreen";
-      }
-    });
-
-    document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement) {
-        overlay.classList.remove("pseudo-fs");
-        fsBtn.textContent = "⛶ Fullscreen";
-      }
-    });
-
-    document.getElementById("reloadBtn").addEventListener("click", () => {
-      playTone(400);
-      if (currentFile) gameFrame.src = currentFile;
-    });
-
-    document.getElementById("closeBtn").addEventListener("click", closeGame);
-    document.getElementById("searchInput").addEventListener("input", renderGrid);
-
-    document.getElementById("filterGroup").addEventListener("click", (e) => {
-      if (!e.target.classList.contains("filter-btn")) return;
-      playTone(300);
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      activeCategory = e.target.dataset.cat;
-      renderGrid();
-    });
-
-    // Interactive Hero Particle Mesh
-    const canvas = document.getElementById("meshCanvas");
-    const ctx = canvas.getContext("2d");
-    const pts = Array.from({ length: 28 }, () => ({
-      x: Math.random() * 400,
-      y: Math.random() * 180,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45
-    }));
-
-    function resizeMesh() {
-      canvas.width = canvas.parentElement.clientWidth;
-      canvas.height = canvas.parentElement.clientHeight;
-    }
-    resizeMesh();
-    window.addEventListener("resize", resizeMesh);
-
-    let pointer = { x: -100, y: -100 };
-    const vis = document.getElementById("orbitVisualizer");
-    vis.addEventListener("mousemove", e => {
-      const r = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - r.left;
-      pointer.y = e.clientY - r.top;
-    });
-    vis.addEventListener("touchmove", e => {
-      const r = canvas.getBoundingClientRect();
-      pointer.x = e.touches[0].clientX - r.left;
-      pointer.y = e.touches[0].clientY - r.top;
-    }, { passive: true });
-    vis.addEventListener("click", () => {
-      playTone(500);
-      const art = document.getElementById("playArt");
-      art.style.transform = "scale(1.35) rotate(25deg)";
-      setTimeout(() => { art.style.transform = "none"; }, 180);
-    });
-
-    function animateMesh() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.22)";
-      ctx.lineWidth = 1;
-
-      for (const p of pts) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-
-        if (Math.hypot(p.x - pointer.x, p.y - pointer.y) < 85) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(pointer.x, pointer.y);
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = "rgba(34, 211, 238, 0.5)";
-        ctx.fillRect(p.x, p.y, 2, 2);
-      }
-      requestAnimationFrame(animateMesh);
-    }
-    animateMesh();
-
-    loadLiveCatalog();
-  </script>
-</body>
-</html>
+    const fsBtn = document.getElementById("fsBt
