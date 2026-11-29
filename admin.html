@@ -209,7 +209,7 @@
     <div class="top-header">
       <div>
         <h1>🔐 EcoSim Admin Panel</h1>
-        <p>Manage daily builds, active day, and site configuration</p>
+        <p id="syncStatus">Loading games.json...</p>
       </div>
       <div class="nav-links">
         <a href="index.html" class="btn btn-ghost">↗ View Live Site</a>
@@ -267,11 +267,11 @@
         <div class="form-grid two">
           <div>
             <label>Day Number</label>
-            <input type="number" id="gameDayIn" class="a-input" placeholder="e.g., 1" min="1" max="100" />
+            <input type="number" id="gameDayIn" class="a-input" placeholder="e.g., 2" min="1" max="100" />
           </div>
           <div>
             <label>Game Title</label>
-            <input type="text" id="gameTitleIn" class="a-input" placeholder="e.g., Gesture Neon Snake" />
+            <input type="text" id="gameTitleIn" class="a-input" placeholder="e.g., Neon Brick Breaker" />
           </div>
           <div>
             <label>Category</label>
@@ -284,7 +284,7 @@
           </div>
           <div>
             <label>HTML File Path</label>
-            <input type="text" id="gameFileIn" class="a-input" placeholder="e.g., day-1.html" />
+            <input type="text" id="gameFileIn" class="a-input" placeholder="e.g., day-2.html" />
           </div>
         </div>
         <div style="margin-top: 10px;">
@@ -302,17 +302,18 @@
         <div id="gamesList"></div>
       </div>
 
-      <!-- 4. Export Config for GitHub -->
+      <!-- 4. Download games.json for GitHub -->
       <div class="card-box">
-        <h2>4. Sync to GitHub (Make Changes Live Globally)</h2>
+        <h2>4. Publish to GitHub (<code>games.json</code>)</h2>
         <p style="font-size: 0.82rem; color: var(--muted);">
-          Changes above apply immediately in your browser. To publish them for all visitors on Cloudflare Pages, copy this code and replace <code>DEFAULT_DATA</code> in <code>index.html</code> (and <code>admin.html</code>):
+          Download the updated <code>games.json</code> file and upload it to your GitHub repo root. You never need to edit HTML files again.
         </p>
-        <textarea id="exportArea" class="code-export" readonly></textarea>
         <div class="btn-row">
-          <button class="btn btn-accent" id="copyCodeBtn">📋 Copy DEFAULT_DATA</button>
-          <button class="btn btn-danger" id="clearLocalBtn">Clear Local Overrides</button>
+          <button class="btn btn-primary" id="downloadJsonBtn">⬇ Download games.json</button>
+          <button class="btn btn-accent" id="copyCodeBtn">📋 Copy JSON</button>
+          <button class="btn btn-danger" id="syncFromServerBtn">↻ Reload from Server games.json</button>
         </div>
+        <textarea id="exportArea" class="code-export" readonly></textarea>
       </div>
 
       <!-- 5. Admin Credentials -->
@@ -338,8 +339,7 @@
   <div class="toast" id="toast">Saved!</div>
 
   <script>
-    /* Keep this synchronized with index.html */
-    const DEFAULT_DATA = {
+    const FALLBACK_DATA = {
       siteName: "EcoSim",
       tagline: "100 Days of Interactive Games & Simulations by acorebuild",
       currentDay: 1,
@@ -354,9 +354,11 @@
       ]
     };
 
-    const STORAGE_KEY = "ecosim_admin_state_v2";
+    const DRAFT_KEY = "ecosim_json_draft_v1";
     const CREDS_KEY = "ecosim_admin_creds_v2";
     const SESSION_KEY = "ecosim_admin_auth";
+
+    let state = JSON.parse(JSON.stringify(FALLBACK_DATA));
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -365,17 +367,33 @@
       setTimeout(() => { t.style.display = "none"; }, 2200);
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    async function initData() {
+      const draft = localStorage.getItem(DRAFT_KEY);
+      if (draft) {
+        try {
+          state = JSON.parse(draft);
+          document.getElementById("syncStatus").textContent = "Editing local draft (download games.json to publish)";
+          return;
+        } catch (e) {}
+      }
+      await fetchServerJson();
     }
 
-    function saveState(next) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    async function fetchServerJson() {
+      try {
+        const res = await fetch(`games.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Missing games.json");
+        state = await res.json();
+        document.getElementById("syncStatus").textContent = "Synced with live games.json";
+      } catch (e) {
+        document.getElementById("syncStatus").textContent = "Using default template (upload games.json to repo)";
+      }
+    }
+
+    function saveDraft(next) {
       state = next;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+      document.getElementById("syncStatus").textContent = "Unsaved draft — download games.json to publish";
       renderDashboard();
     }
 
@@ -386,8 +404,6 @@
       } catch (e) {}
       return { user: "acorebuild", pass: "ecosim2026" };
     }
-
-    let state = loadState();
 
     const loginCard = document.getElementById("loginCard");
     const dashboard = document.getElementById("dashboard");
@@ -451,27 +467,26 @@
         </div>
       `).join("");
 
-      document.getElementById("exportArea").value =
-        `const DEFAULT_DATA = ${JSON.stringify(state, null, 2)};`;
+      document.getElementById("exportArea").value = JSON.stringify(state, null, 2);
     }
 
     document.getElementById("saveSiteBtn").addEventListener("click", () => {
       state.siteName = document.getElementById("cfgSiteName").value.trim() || "EcoSim";
       state.currentDay = Math.max(1, parseInt(document.getElementById("cfgCurrentDay").value, 10) || 1);
       state.tagline = document.getElementById("cfgTagline").value.trim();
-      saveState(state);
-      showToast("Site settings saved!");
+      saveDraft(state);
+      showToast("Settings updated!");
     });
 
     document.getElementById("resetDayOneBtn").addEventListener("click", () => {
       state.currentDay = 1;
-      saveState(state);
+      saveDraft(state);
       showToast("Current day reset to Day 1!");
     });
 
     window.setCurrentDay = function(day) {
       state.currentDay = day;
-      saveState(state);
+      saveDraft(state);
       showToast(`Day ${day} set as current!`);
     };
 
@@ -488,7 +503,7 @@
 
     window.removeGame = function(day) {
       state.games = state.games.filter(g => g.day !== day);
-      saveState(state);
+      saveDraft(state);
       showToast(`Day ${day} removed.`);
     };
 
@@ -510,27 +525,41 @@
       else state.games.push(entry);
 
       state.currentDay = day;
-      saveState(state);
+      saveDraft(state);
 
       document.getElementById("gameDayIn").value = "";
       document.getElementById("gameTitleIn").value = "";
       document.getElementById("gameFileIn").value = "";
       document.getElementById("gameDescIn").value = "";
-      showToast(`Day ${day} saved!`);
+      showToast(`Day ${day} added!`);
+    });
+
+    // 1-Click Download games.json
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "games.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("games.json downloaded!");
     });
 
     document.getElementById("copyCodeBtn").addEventListener("click", () => {
       const area = document.getElementById("exportArea");
       area.select();
       navigator.clipboard.writeText(area.value);
-      showToast("DEFAULT_DATA copied!");
+      showToast("JSON copied!");
     });
 
-    document.getElementById("clearLocalBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    document.getElementById("syncFromServerBtn").addEventListener("click", async () => {
+      localStorage.removeItem(DRAFT_KEY);
+      await fetchServerJson();
       renderDashboard();
-      showToast("Local overrides cleared.");
+      showToast("Synced with live games.json");
     });
 
     document.getElementById("updateCredsBtn").addEventListener("click", () => {
@@ -546,7 +575,10 @@
       showToast("Admin login updated!");
     });
 
-    checkAuth();
+    (async () => {
+      await initData();
+      checkAuth();
+    })();
   </script>
 </body>
 </html>
