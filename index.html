@@ -14,7 +14,6 @@
       --accent: #22d3ee;
       --accent-dark: #0891b2;
       --emerald: #10b981;
-      --highlight: #f97316;
       --danger: #ef4444;
       --glow: rgba(34, 211, 238, 0.16);
       --radius: 18px;
@@ -93,7 +92,6 @@
       font-weight: 900;
       font-size: 20px;
       box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
-      cursor: pointer;
     }
 
     .brand h1 {
@@ -378,7 +376,7 @@
       place-items: center;
     }
 
-    /* Footer with Discreet Admin Dot */
+    /* Footer */
     footer {
       border-top: 1px solid var(--surface-border);
       background: rgba(15, 23, 42, 0.45);
@@ -386,25 +384,6 @@
       text-align: center;
       font-size: 0.78rem;
       color: var(--muted);
-    }
-
-    .secret-dot {
-      display: inline-block;
-      margin-left: 4px;
-      padding: 4px 8px;
-      color: rgba(148, 163, 184, 0.35);
-      background: transparent;
-      border: none;
-      font-size: 0.9rem;
-      line-height: 1;
-      cursor: pointer;
-      border-radius: 6px;
-      transition: color 0.2s ease;
-    }
-
-    .secret-dot:hover,
-    .secret-dot:active {
-      color: var(--accent);
     }
 
     /* Fullscreen Game Player Modal */
@@ -499,129 +478,6 @@
       display: none;
     }
 
-    /* ============================================================
-       HIDDEN ADMIN PANEL MODAL
-       ============================================================ */
-    .admin-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.92);
-      backdrop-filter: blur(10px);
-      z-index: 200;
-      display: none;
-      overflow-y: auto;
-      padding: 20px 14px;
-    }
-
-    .admin-modal.open {
-      display: block;
-    }
-
-    .admin-box {
-      max-width: 780px;
-      margin: 20px auto;
-      background: #0f172a;
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    .admin-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--surface-border);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-    }
-
-    .admin-head h2 {
-      font-size: 1.2rem;
-      color: var(--accent);
-    }
-
-    .admin-section {
-      background: rgba(2, 6, 23, 0.55);
-      border: 1px solid var(--surface-border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .admin-section h3 {
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      color: var(--emerald);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media(min-width: 600px) {
-      .form-grid.two {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .a-input, .a-select, .a-textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--surface-border);
-      background: #0f172a;
-      color: #fff;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .a-input:focus, .a-select:focus, .a-textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .a-btn {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 800;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-
-    .a-btn.primary { background: var(--emerald); color: #020617; }
-    .a-btn.accent { background: var(--accent); color: #020617; }
-    .a-btn.warn { background: var(--highlight); color: #020617; }
-    .a-btn.danger { background: var(--danger); color: #fff; }
-    .a-btn.ghost { background: #1e293b; color: #fff; }
-
-    .game-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border-bottom: 1px solid var(--surface-border);
-      font-size: 0.88rem;
-    }
-
-    .game-row:last-child { border-bottom: none; }
-
-    .code-export {
-      width: 100%;
-      height: 130px;
-      background: #020617;
-      color: #38bdf8;
-      font-family: monospace;
-      font-size: 0.78rem;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--surface-border);
-      margin-top: 10px;
-    }
-
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
@@ -638,7 +494,7 @@
   <header>
     <div class="container top-bar">
       <div class="brand">
-        <div class="brand-badge" id="brandLogo" title="EcoSim">E</div>
+        <div class="brand-badge" id="brandLogo">E</div>
         <div>
           <h1 id="siteTitleDisplay">EcoSim</h1>
           <p id="siteTaglineDisplay">100 Days of Interactive Games & Simulations by acorebuild</p>
@@ -689,10 +545,8 @@
     <section class="grid" id="gamesGrid"></section>
   </main>
 
-  <!-- Footer with Discreet Admin Dot -->
   <footer>
     <span>EcoSim • 100-Day Build Series by acorebuild</span>
-    <button type="button" class="secret-dot" id="footerAdminDot" aria-label="Control">•</button>
   </footer>
 
   <!-- Fullscreen Theater Overlay -->
@@ -710,52 +564,164 @@
     </div>
   </div>
 
-  <!-- HIDDEN ADMIN PANEL -->
-  <div class="admin-modal" id="adminModal">
-    <div class="admin-box">
-      <div class="admin-head">
-        <h2>🔐 EcoSim Control Center</h2>
-        <button class="a-btn ghost" id="closeAdminBtn">✕ Close</button>
-      </div>
+  <script>
+    /* =================================================================
+       DEFAULT_DATA — Paste exported admin config here for permanent sync
+       ================================================================= */
+    const DEFAULT_DATA = {
+      siteName: "EcoSim",
+      tagline: "100 Days of Interactive Games & Simulations by acorebuild",
+      currentDay: 1,
+      games: [
+        {
+          day: 1,
+          title: "Gesture Neon Snake",
+          category: "Arcade",
+          desc: "Point your index finger Up, Down, Left, or Right in front of the camera to steer the snake in real time.",
+          file: "day-1.html"
+        }
+      ]
+    };
 
-      <!-- Login View -->
-      <div id="adminLoginView" class="admin-section">
-        <h3>Admin Authentication Required</h3>
-        <div class="form-grid two" style="margin-bottom: 12px;">
-          <input type="text" id="adminUserIn" class="a-input" placeholder="Admin Username" />
-          <input type="password" id="adminPassIn" class="a-input" placeholder="Admin Password" />
-        </div>
-        <button class="a-btn primary" id="adminLoginBtn">Unlock Control Panel</button>
-        <p id="loginErr" style="color: var(--danger); font-size: 0.82rem; margin-top: 8px;"></p>
-      </div>
+    const STORAGE_KEY = "ecosim_admin_state_v2";
 
-      <!-- Authenticated Dashboard -->
-      <div id="adminDashboardView" style="display: none;">
-        <!-- Quick Reset & Site Settings -->
-        <div class="admin-section">
-          <h3>1. Site & Current Day Control</h3>
-          <div class="form-grid two" style="margin-bottom: 10px;">
-            <div>
-              <label style="font-size:0.78rem; color:var(--muted);">Site Name</label>
-              <input type="text" id="cfgSiteName" class="a-input" />
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    let appState = loadState();
+
+    // Subtle Synth Audio Feedback
+    let audioCtx = null;
+    function playTone(freq = 320) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    // Score tracking
+    let userScore = parseInt(localStorage.getItem("ecosim_score") || "0", 10);
+    document.getElementById("userScore").textContent = userScore;
+
+    function addScore(pts) {
+      userScore += pts;
+      localStorage.setItem("ecosim_score", userScore);
+      document.getElementById("userScore").textContent = userScore;
+    }
+
+    // Render Main UI
+    let activeCategory = "All";
+    let currentFile = "";
+
+    function renderAll() {
+      document.title = `${appState.siteName} — 100 Days of Interactive Games & Simulations`;
+      document.getElementById("siteTitleDisplay").textContent = appState.siteName;
+      document.getElementById("siteTaglineDisplay").textContent = appState.tagline;
+      document.getElementById("brandLogo").textContent = appState.siteName.charAt(0).toUpperCase();
+      document.getElementById("currentDayPill").textContent = appState.currentDay;
+      document.getElementById("progressPill").textContent = `${appState.games.length} / 100 LIVE`;
+
+      const featured =
+        appState.games.find(g => g.day === Number(appState.currentDay)) ||
+        appState.games[0];
+
+      if (featured) {
+        document.getElementById("heroBadge").textContent = `★ CURRENT DAY ${featured.day} DROP`;
+        document.getElementById("heroTitle").textContent = featured.title;
+        document.getElementById("heroDesc").textContent = featured.desc;
+        document.getElementById("heroPlayBtn").onclick = () => {
+          playTone(520);
+          openGame(featured.day);
+        };
+      }
+
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("gamesGrid");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const sorted = [...appState.games].sort((a, b) => b.day - a.day);
+      const filtered = sorted.filter(g => {
+        const matchCat = activeCategory === "All" || g.category === activeCategory;
+        const matchText =
+          g.title.toLowerCase().includes(q) ||
+          g.desc.toLowerCase().includes(q) ||
+          `day ${g.day}`.includes(q);
+        return matchCat && matchText;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">No games match your filter yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(g => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="day-tag">Day ${g.day}</span>
+              <span class="cat-tag">${g.category}</span>
             </div>
-            <div>
-              <label style="font-size:0.78rem; color:var(--muted);">Current Active Day</label>
-              <input type="number" id="cfgCurrentDay" class="a-input" min="1" max="100" />
-            </div>
+            <h3>${g.title}</h3>
+            <p>${g.desc}</p>
           </div>
-          <div style="margin-bottom: 12px;">
-            <label style="font-size:0.78rem; color:var(--muted);">Tagline</label>
-            <input type="text" id="cfgTagline" class="a-input" />
+          <div class="card-actions">
+            <button class="btn-play" onclick="openGame(${g.day})">▶ Play Now</button>
+            <a class="btn-link" href="${g.file}" target="_blank" title="Open standalone page">↗</a>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="a-btn primary" id="saveSiteCfgBtn">Save Site Settings</button>
-            <button class="a-btn warn" id="resetDayOneBtn">↺ Reset Current Day to Day 1</button>
-          </div>
-        </div>
+        </article>
+      `).join("");
+    }
 
-        <!-- Add New Daily Game -->
-        <div class="admin-section">
-          <h3>2. Add / Update Daily Game</h3>
-          <div class="form-grid two" style="margin-bottom: 10px;">
-            <input type="number" id="newGameDay" class="a-input" p
+    // Fullscreen Game Player
+    const overlay = document.getElementById("playerOverlay");
+    const gameFrame = document.getElementById("gameFrame");
+    const playerTitle = document.getElementById("playerTitle");
+    const fsBtn = document.getElementById("fsBtn");
+
+    function openGame(dayNum) {
+      const game = appState.games.find(g => g.day === dayNum);
+      if (!game) return;
+      playTone(480);
+      addScore(25);
+      currentFile = game.file;
+      playerTitle.textContent = `${appState.siteName} • Day ${game.day} — ${game.title}`;
+      gameFrame.src = game.file;
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeGame() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      overlay.classList.remove("open", "pseudo-fs");
+      gameFrame.src = "";
+      document.body.style.overflow = "";
+      playTone(220);
+    }
+
+    fsBtn.addEventListener("click", async () => {
+      playTone(580);
+      try {
+        if (!document.fullscreenElement) {
+          if (overlay.requestFullscreen) await overlay.requestFullscreen();
+          else if (overlay.webkitRequestFullscreen) await overlay.webkitRequestFullscreen();
+          overlay.classList.add("pseudo-fs");
+     
