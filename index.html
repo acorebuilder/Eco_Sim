@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Daily Arcade — 100 Days of HTML5 Games</title>
+  <title>DAILY ARCADE — 100 Days of HTML5 Games</title>
   <style>
     :root {
-      --bg: #f4f7f8;
-      --surface: #ffffff;
-      --surface-alt: #eaf0f2;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0d9488;
-      --accent-dark: #0f766e;
-      --border: #dbe4e8;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-      --radius: 16px;
+      --bg: #030712;
+      --surface: #0f172a;
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22d3ee; /* cyan */
+      --accent-dark: #0891b2;
+      --highlight: #f97316; /* orange */
+      --glow: rgba(34, 211, 238, 0.15);
+      --radius: 18px;
     }
 
     * {
@@ -28,185 +28,369 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
+      background-image: 
+        radial-gradient(at 10% 20%, rgba(8, 145, 178, 0.1) 0px, transparent 50%),
+        radial-gradient(at 90% 10%, rgba(249, 115, 22, 0.06) 0px, transparent 40%),
+        radial-gradient(at 50% 80%, rgba(124, 58, 237, 0.08) 0px, transparent 50%),
+        linear-gradient(rgba(255,255,255,0.01) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.01) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* Header & Hero */
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 20px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
+    /* Core Container */
     .container {
       max-width: 1080px;
       margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header & Arcade branding */
+    header {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--surface-border);
+      padding: 18px 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
 
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .brand-badge {
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: #030712;
       display: grid;
       place-items: center;
-      font-weight: 800;
-      font-size: 18px;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
     }
 
     .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(to right, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .brand p {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
+      font-weight: 500;
     }
 
-    .stats-pill {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--accent-dark);
-    }
-
-    /* Controls */
-    .controls {
-      margin: 22px auto 16px;
-      padding: 0 16px;
+    /* Game Stats Hub */
+    .stats-hub {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-badge {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--surface-border);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #e2e8f0;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+    }
+
+    .stat-badge span.hlt {
+      color: var(--highlight);
+    }
+
+    .stat-badge span.acc {
+      color: var(--accent);
+    }
+
+    /* Engaging Hero Showcase */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(8, 145, 178, 0.15)), rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 24px;
+      padding: 24px;
+      margin: 28px 0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media(min-width: 768px) {
+      .hero-banner {
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+      }
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--highlight);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero-content h3 {
+      font-size: 1.8rem;
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-content p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-hero {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #020617;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 20px var(--glow);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-hero:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(34, 211, 238, 0.35);
+    }
+
+    /* Orbit Visualizer / Fun Sandbox Frame inside Hero */
+    .hero-interactive {
+      background: #020617;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      height: 180px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(34,211,238,0.05), transparent 70%),
+        radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+      background-size: 100% 100%, 14px 14px;
+    }
+
+    /* Small decorative grid art */
+    .interactive-mesh {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.15;
+    }
+
+    /* Game controls / Filters */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    @media (min-width: 640px) {
+      .controls {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 420px;
+      position: relative;
     }
 
     .search-box {
-      flex: 1;
-      min-width: 220px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--surface-border);
+      background: rgba(15, 23, 42, 0.6);
       font-size: 0.95rem;
-      color: var(--text);
+      color: #fff;
       outline: none;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s;
     }
 
     .search-box:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 15px var(--glow);
     }
 
     .filter-group {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-group::-webkit-scrollbar {
+      display: none;
     }
 
     .filter-btn {
-      padding: 10px 14px;
+      padding: 10px 18px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      background: rgba(30, 41, 59, 0.5);
       color: var(--muted);
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.15s;
     }
 
     .filter-btn.active {
       background: var(--accent);
-      color: #fff;
+      color: #020617;
       border-color: var(--accent);
+      box-shadow: 0 0 15px var(--glow);
     }
 
-    /* Bento Grid */
+    /* Dynamic Grid Layout */
     .grid {
-      padding: 8px 16px 48px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      padding-bottom: 80px;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--surface-border);
       border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .card:active {
-      transform: scale(0.99);
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.3), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
     }
 
     .card:hover {
-      border-color: var(--accent);
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.3);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card:hover::before {
+      opacity: 1;
     }
 
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .day-tag {
-      font-size: 0.78rem;
-      font-weight: 800;
+      font-size: 0.72rem;
+      font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent-dark);
-      background: #ccfbf1;
-      padding: 4px 10px;
-      border-radius: 8px;
+      letter-spacing: 0.05em;
+      color: #030712;
+      background: linear-gradient(135deg, var(--accent), #10b981);
+      padding: 3px 10px;
+      border-radius: 6px;
     }
 
     .cat-tag {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
+      background: rgba(255,255,255,0.04);
+      padding: 3px 8px;
+      border-radius: 6px;
     }
 
-    .card h2 {
-      font-size: 1.12rem;
-      margin-bottom: 6px;
-      font-weight: 700;
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
     }
 
     .card p {
       font-size: 0.88rem;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 20px;
+      line-height: 1.45;
     }
 
     .card-actions {
@@ -216,38 +400,51 @@
 
     .btn-play {
       flex: 1;
-      background: var(--accent);
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--surface-border);
       color: #fff;
-      border: none;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 800;
       font-size: 0.9rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
     }
 
     .btn-play:hover {
-      background: var(--accent-dark);
+      background: var(--accent);
+      color: #020617;
+      border-color: var(--accent);
+      box-shadow: 0 4px 15px rgba(34, 211, 238, 0.3);
     }
 
     .btn-link {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 11px 12px;
-      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--surface-border);
+      color: var(--muted);
+      padding: 12px;
+      border-radius: 12px;
       text-decoration: none;
       font-size: 0.85rem;
-      font-weight: 700;
       display: grid;
       place-items: center;
+      transition: all 0.15s;
     }
 
-    /* Fullscreen Game Player Modal */
+    .btn-link:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+    }
+
+    /* Cinematic Theater Overlay */
     .player-overlay {
       position: fixed;
       inset: 0;
-      background: #0b1116;
+      background: #000;
       z-index: 100;
       display: none;
       flex-direction: column;
@@ -258,23 +455,32 @@
     }
 
     .player-bar {
-      height: 52px;
-      background: #111827;
+      height: 56px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
       color: #f8fafc;
-      padding: 0 12px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #1f2937;
-      gap: 8px;
+      border-bottom: 1px solid var(--surface-border);
+      gap: 12px;
     }
 
     .player-title {
       font-size: 0.95rem;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-title::before {
+      content: '🟢';
+      font-size: 0.65rem;
     }
 
     .player-btns {
@@ -283,24 +489,28 @@
     }
 
     .p-btn {
-      background: #1f2937;
+      background: rgba(30, 41, 59, 0.8);
       color: #fff;
-      border: 1px solid #374151;
-      padding: 7px 12px;
+      border: 1px solid var(--surface-border);
+      padding: 8px 14px;
       border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .p-btn.fs {
       background: var(--accent);
+      color: #020617;
       border-color: var(--accent);
     }
 
     .p-btn.close {
-      background: #dc2626;
-      border-color: #dc2626;
+      background: #ef4444;
+      border-color: #ef4444;
     }
 
     .frame-wrap {
@@ -308,7 +518,6 @@
       width: 100%;
       height: 100%;
       background: #000;
-      position: relative;
     }
 
     iframe {
@@ -318,17 +527,17 @@
       display: block;
     }
 
-    /* True Fullscreen Mode */
+    /* Fullscreen Fallback */
     .player-overlay.pseudo-fs .player-bar {
       position: fixed;
-      top: 10px;
-      right: 10px;
+      top: 14px;
+      right: 14px;
       left: auto;
-      background: rgba(17, 24, 39, 0.78);
-      backdrop-filter: blur(6px);
-      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.15);
-      height: 42px;
+      height: 44px;
       z-index: 120;
     }
 
@@ -339,11 +548,26 @@
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 40px 16px;
+      padding: 60px 16px;
       color: var(--muted);
-      background: var(--surface);
+      background: rgba(15, 23, 42, 0.4);
       border-radius: var(--radius);
-      border: 1px dashed var(--border);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    /* Ambient Decorative Stars */
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.3;
+      pointer-events: none;
+      animation: twinkle 3s infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.8; }
     }
   </style>
 </head>
@@ -352,178 +576,164 @@
   <header>
     <div class="container top-bar">
       <div class="brand">
-        <div class="brand-badge">D</div>
+        <div class="brand-badge" id="clickerLogo">D</div>
         <div>
-          <h1>Daily Arcade</h1>
-          <p>100 Days of Single-File HTML5 Games by Dhruwa</p>
+          <h1>DAILY ARCADE</h1>
+          <p>100 Days of Mini Games & Physics Sandboxes by Dhruwa</p>
         </div>
       </div>
-      <div class="stats-pill" id="progressPill">0 / 100 Games Live</div>
+      <div class="stats-hub">
+        <div class="stat-badge"><span class="hlt">🔥</span> Streak: <span id="streakDays">12</span> Days</div>
+        <div class="stat-badge"><span class="acc">🏆</span> SCORE: <span id="userScore">1200</span></div>
+        <div class="stat-badge" id="progressPill">0 / 100 LIVE</div>
+      </div>
     </div>
   </header>
 
   <main class="container">
+    
+    <!-- Hero featured item showcase -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <h2>★ FEATURED DAILY DROP</h2>
+        <h3 id="heroTitle">Gravity Orbit Sandbox</h3>
+        <p id="heroDesc">The foundational gravity sandpit returns. Launch satellite clusters, create stellar collisions, and bend particle paths around massive custom bodies in real-time orbit orbits.</p>
+        <div class="hero-actions">
+          <button class="btn-hero" onclick="openGame(1)" id="heroPlayBtn">🚀 Quick Launch</button>
+        </div>
+      </div>
+      <div class="hero-interactive" id="orbitVisualizer">
+        <canvas class="interactive-mesh" id="meshCanvas"></canvas>
+        <div style="font-size: 0.75rem; color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; pointer-events: none; text-shadow: 0 0 10px var(--glow);">Active Sandbox Live</div>
+        <div style="font-size: 1.5rem; transform: rotate(12deg); margin: 6px 0; cursor: default; transition: transform 0.2s;" id="playArt">🪐💫</div>
+        <div style="font-size: 0.7rem; color: var(--muted); pointer-events: none;">Click anywhere to bend the orbit field</div>
+      </div>
+    </section>
+
+    <!-- Controls & List filter interface -->
     <div class="controls">
-      <input type="text" id="searchInput" class="search-box" placeholder="Search by day, title, or mechanic..." />
+      <div class="search-wrap">
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search games, days, or category..." />
+      </div>
       <div class="filter-group" id="filterGroup">
-        <button class="filter-btn active" data-cat="All">All</button>
-        <button class="filter-btn" data-cat="Arcade">Arcade</button>
-        <button class="filter-btn" data-cat="Physics">Physics</button>
-        <button class="filter-btn" data-cat="Puzzle">Puzzle</button>
+        <button class="filter-btn active" data-cat="All">All Projects</button>
+        <button class="filter-btn" data-cat="Arcade">🕹 Arcade</button>
+        <button class="filter-btn" data-cat="Physics">🪐 Physics</button>
+        <button class="filter-btn" data-cat="Puzzle">🧩 Puzzle</button>
       </div>
     </div>
 
+    <!-- Active Grid list -->
     <section class="grid" id="gamesGrid"></section>
   </main>
 
-  <!-- Theater & Fullscreen Player -->
+  <!-- Theater mode full screen launcher overlay -->
   <div class="player-overlay" id="playerOverlay">
     <div class="player-bar">
       <div class="player-title" id="playerTitle">Day 1</div>
       <div class="player-btns">
         <button class="p-btn fs" id="fsBtn">⛶ Fullscreen</button>
         <button class="p-btn" id="reloadBtn">↻ Restart</button>
-        <button class="p-btn close" id="closeBtn">✕ Exit</button>
+        <button class="p-btn close" id="closeBtn">✕ Exit Game</button>
       </div>
     </div>
-    <div class="frame-wrap" id="frameWrap">
+    <div class="frame-wrap">
       <iframe id="gameFrame" allow="fullscreen; autoplay" allowfullscreen></iframe>
     </div>
   </div>
 
   <script>
     /* =================================================================
-       ADD NEW DAILY GAMES HERE (Newest on top)
-       Just upload day-X.html to your GitHub repo and add 1 line below.
+       DAILY GAME REPOSITORY DATA HERE
        ================================================================= */
     const GAMES = [
       {
         day: 1,
         title: "Gravity Orbit Sandbox",
         category: "Physics",
-        desc: "Tap to spawn masses and slingshot particles into stable orbits.",
+        desc: "Interactive stellar simulator. Tap or draw custom physics nodes, bend orbital vectors, and watch solar patterns cascade in visual orbits.",
         file: "day-1.html"
       }
-      // Example for tomorrow:
-      // { day: 2, title: "Neon Dodge", category: "Arcade", desc: "One-thumb lane switcher with rising speed.", file: "day-2.html" },
+      // Add upcoming uploads below:
+      // { day: 2, title: "Your Game Name", category: "Arcade", desc: "Short pitch...", file: "day-2.html" }
     ];
 
-    const grid = document.getElementById("gamesGrid");
-    const searchInput = document.getElementById("searchInput");
-    const filterGroup = document.getElementById("filterGroup");
-    const progressPill = document.getElementById("progressPill");
+    // Score & Interaction Logic
+    let streak = localStorage.getItem("arcade_streak") || 12;
+    let score = localStorage.getItem("arcade_score") || 1200;
+    
+    document.getElementById("streakDays").textContent = streak;
+    document.getElementById("userScore").textContent = score;
 
-    const overlay = document.getElementById("playerOverlay");
-    const gameFrame = document.getElementById("gameFrame");
-    const playerTitle = document.getElementById("playerTitle");
-    const fsBtn = document.getElementById("fsBtn");
-    const reloadBtn = document.getElementById("reloadBtn");
-    const closeBtn = document.getElementById("closeBtn");
+    // Trigger score increase when clicker badge is pressed
+    document.getElementById("clickerLogo").addEventListener("click", () => {
+      score = parseInt(score) + 10;
+      document.getElementById("userScore").textContent = score;
+      localStorage.setItem("arcade_score", score);
+      playSynthNote(440 + (score % 400));
+      // Fun visual wiggle
+      const b = document.getElementById("clickerLogo");
+      b.style.transform = "scale(1.1) rotate(5deg)";
+      setTimeout(() => b.style.transform = "none", 150);
+    });
 
-    let activeCategory = "All";
-    let currentFile = "";
+    // Sound FX engine (Web Audio API) for retro click feedbacks
+    let audioCtx = null;
+    function playSynthNote(freq = 220) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.16);
+    }
 
-    progressPill.textContent = `${GAMES.length} / 100 Games Live`;
+    // Interactive canvas preview widget inside hero
+    const canvas = document.getElementById("meshCanvas");
+    const ctx = canvas.getContext("2d");
+    let pts = [];
 
-    function renderGames() {
-      const q = searchInput.value.trim().toLowerCase();
-      const filtered = GAMES.filter(g => {
-        const matchCat = activeCategory === "All" || g.category === activeCategory;
-        const matchText =
-          g.title.toLowerCase().includes(q) ||
-          g.desc.toLowerCase().includes(q) ||
-          `day ${g.day}`.includes(q);
-        return matchCat && matchText;
+    function resizeMesh() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    resizeMesh();
+    window.addEventListener("resize", resizeMesh);
+
+    // Populate star dots
+    for (let i = 0; i < 30; i++) {
+      pts.push({
+        x: Math.random() * 400,
+        y: Math.random() * 200,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4
       });
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state">No games match your filter yet.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(g => `
-        <article class="card">
-          <div>
-            <div class="card-top">
-              <span class="day-tag">Day ${g.day}</span>
-              <span class="cat-tag">${g.category}</span>
-            </div>
-            <h2>${g.title}</h2>
-            <p>${g.desc}</p>
-          </div>
-          <div class="card-actions">
-            <button class="btn-play" onclick="openGame(${g.day})">▶ Play Now</button>
-            <a class="btn-link" href="${g.file}" target="_blank" title="Open standalone page">↗</a>
-          </div>
-        </article>
-      `).join("");
     }
 
-    function openGame(dayNum) {
-      const game = GAMES.find(g => g.day === dayNum);
-      if (!game) return;
-      currentFile = game.file;
-      playerTitle.textContent = `Day ${game.day} — ${game.title}`;
-      gameFrame.src = game.file;
-      overlay.classList.add("open");
-      document.body.style.overflow = "hidden";
-    }
-
-    function closeGame() {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-      overlay.classList.remove("open", "pseudo-fs");
-      gameFrame.src = "";
-      document.body.style.overflow = "";
-    }
-
-    fsBtn.addEventListener("click", async () => {
-      try {
-        if (!document.fullscreenElement) {
-          if (overlay.requestFullscreen) {
-            await overlay.requestFullscreen();
-          } else if (overlay.webkitRequestFullscreen) {
-            await overlay.webkitRequestFullscreen();
-          }
-          overlay.classList.add("pseudo-fs");
-          fsBtn.textContent = "⛶ Exit FS";
-        } else {
-          await document.exitFullscreen();
-          overlay.classList.remove("pseudo-fs");
-          fsBtn.textContent = "⛶ Fullscreen";
-        }
-      } catch (e) {
-        // Fallback for mobile browsers blocking iframe fullscreen API
-        overlay.classList.toggle("pseudo-fs");
-        fsBtn.textContent = overlay.classList.contains("pseudo-fs") ? "⛶ Exit FS" : "⛶ Fullscreen";
-      }
+    let mouse = { x: -100, y: -100 };
+    document.getElementById("orbitVisualizer").addEventListener("mousemove", (e) => {
+      const bounds = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - bounds.left;
+      mouse.y = e.clientY - bounds.top;
+    });
+    document.getElementById("orbitVisualizer").addEventListener("mousedown", () => {
+      document.getElementById("playArt").style.transform = "scale(1.4) rotate(45deg)";
+      playSynthNote(660);
+      setTimeout(() => { document.getElementById("playArt").style.transform = "rotate(12deg)"; }, 150);
     });
 
-    document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement) {
-        overlay.classList.remove("pseudo-fs");
-        fsBtn.textContent = "⛶ Fullscreen";
-      }
-    });
+    function drawField() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.08)";
+      ctx.lineWidth = 1;
 
-    reloadBtn.addEventListener("click", () => {
-      if (currentFile) gameFrame.src = currentFile;
-    });
+      pts.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
 
-    closeBtn.addEventListener("click", closeGame);
-
-    searchInput.addEventListener("input", renderGames);
-
-    filterGroup.addEventListener("click", (e) => {
-      if (!e.target.classList.contains("filter-btn")) return;
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      activeCategory = e.target.dataset.cat;
-      renderGames();
-    });
-
-    renderGames();
-  </script>
-</body>
-</html>
+     
