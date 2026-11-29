@@ -1,0 +1,14 @@
+{
+  "siteName": "EcoSim",
+  "tagline": "100 Days of Interactive Games & Simulations by acorebuild",
+  "currentDay": 1,
+  "games": [
+    {
+      "day": 1,
+      "title": "Gesture Neon Snake",
+      "category": "Arcade",
+      "desc": "Point your index finger Up, Down, Left, or Right in front of the camera to steer the snake in real time.",
+      "file": "day-1.html"
+    }
+  ]
+}
