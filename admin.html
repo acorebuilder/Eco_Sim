@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EcoSim — Control Center</title>
+  <style>
+    :root {
+      --bg: #030712;
+      --surface: #0f172a;
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22d3ee;
+      --emerald: #10b981;
+      --highlight: #f97316;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(at 15% 15%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 85% 10%, rgba(34, 211, 238, 0.08) 0px, transparent 45%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 20px 14px 60px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-header h1 {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .top-header p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-box h2 {
+      font-size: 0.98rem;
+      color: var(--emerald);
+      margin-bottom: 12px;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .a-input, .a-select, .a-textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--surface-border);
+      background: #020617;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .a-input:focus, .a-select:focus, .a-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--emerald); color: #020617; }
+    .btn-accent { background: var(--accent); color: #020617; }
+    .btn-warn { background: var(--highlight); color: #020617; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: #1e293b; color: #fff; border: 1px solid var(--surface-border); }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .game-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--surface-border);
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+    }
+
+    .game-row:last-child {
+      border-bottom: none;
+    }
+
+    .badge-active {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 6px;
+      font-weight: 800;
+    }
+
+    .code-export {
+      width: 100%;
+      height: 150px;
+      background: #020617;
+      color: #38bdf8;
+      font-family: monospace;
+      font-size: 0.78rem;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--surface-border);
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--emerald);
+      color: #020617;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: none;
+      z-index: 99;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="top-header">
+      <div>
+        <h1>🔐 EcoSim Admin Panel</h1>
+        <p>Manage daily builds, active day, and site configuration</p>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="btn btn-ghost">↗ View Live Site</a>
+        <button class="btn btn-danger" id="logoutBtn" style="display:none;">Logout</button>
+      </div>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div class="card-box" id="loginCard">
+      <h2>Admin Authentication Required</h2>
+      <div class="form-grid two">
+        <div>
+          <label>Username</label>
+          <input type="text" id="loginUser" class="a-input" placeholder="Enter username" autocomplete="username" />
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" id="loginPass" class="a-input" placeholder="Enter password" autocomplete="current-password" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="loginBtn">Unlock Dashboard</button>
+      </div>
+      <p id="loginError" style="color: var(--danger); font-size: 0.82rem; margin-top: 10px;"></p>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" style="display: none;">
+      <!-- 1. Site & Current Day Control -->
+      <div class="card-box">
+        <h2>1. Site & Current Day Control</h2>
+        <div class="form-grid two">
+          <div>
+            <label>Site Name</label>
+            <input type="text" id="cfgSiteName" class="a-input" />
+          </div>
+          <div>
+            <label>Current Active Day (1–100)</label>
+            <input type="number" id="cfgCurrentDay" class="a-input" min="1" max="100" />
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <label>Header Tagline</label>
+          <input type="text" id="cfgTagline" class="a-input" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveSiteBtn">Save Settings</button>
+          <button class="btn btn-warn" id="resetDayOneBtn">↺ Reload Current Day as Day 1</button>
+        </div>
+      </div>
+
+      <!-- 2. Add or Update Daily Game -->
+      <div class="card-box">
+        <h2>2. Add / Edit Daily Game</h2>
+        <div class="form-grid two">
+          <div>
+            <label>Day Number</label>
+            <input type="number" id="gameDayIn" class="a-input" placeholder="e.g., 1" min="1" max="100" />
+          </div>
+          <div>
+            <label>Game Title</label>
+            <input type="text" id="gameTitleIn" class="a-input" placeholder="e.g., Gesture Neon Snake" />
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="gameCatIn" class="a-select">
+              <option value="Arcade">Arcade</option>
+              <option value="Physics">Physics</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Simulation">Simulation</option>
+            </select>
+          </div>
+          <div>
+            <label>HTML File Path</label>
+            <input type="text" id="gameFileIn" class="a-input" placeholder="e.g., day-1.html" />
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <label>Short Description</label>
+          <textarea id="gameDescIn" class="a-textarea" rows="2" placeholder="Describe the game mechanic..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-accent" id="saveGameBtn">+ Save Game</button>
+        </div>
+      </div>
+
+      <!-- 3. Published Games List -->
+      <div class="card-box">
+        <h2>3. Published Games</h2>
+        <div id="gamesList"></div>
+      </div>
+
+      <!-- 4. Export Config for GitHub -->
+      <div class="card-box">
+        <h2>4. Sync to GitHub (Make Changes Live Globally)</h2>
+        <p style="font-size: 0.82rem; color: var(--muted);">
+          Changes above apply immediately in your browser. To publish them for all visitors on Cloudflare Pages, copy this code and replace <code>DEFAULT_DATA</code> in <code>index.html</code> (and <code>admin.html</code>):
+        </p>
+        <textarea id="exportArea" class="code-export" readonly></textarea>
+        <div class="btn-row">
+          <button class="btn btn-accent" id="copyCodeBtn">📋 Copy DEFAULT_DATA</button>
+          <button class="btn btn-danger" id="clearLocalBtn">Clear Local Overrides</button>
+        </div>
+      </div>
+
+      <!-- 5. Admin Credentials -->
+      <div class="card-box">
+        <h2>5. Change Admin Login</h2>
+        <div class="form-grid two">
+          <div>
+            <label>New Username</label>
+            <input type="text" id="newCredUser" class="a-input" placeholder="New username" />
+          </div>
+          <div>
+            <label>New Password</label>
+            <input type="password" id="newCredPass" class="a-input" placeholder="New password" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="updateCredsBtn">Update Credentials</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    /* Keep this synchronized with index.html */
+    const DEFAULT_DATA = {
+      siteName: "EcoSim",
+      tagline: "100 Days of Interactive Games & Simulations by acorebuild",
+      currentDay: 1,
+      games: [
+        {
+          day: 1,
+          title: "Gesture Neon Snake",
+          category: "Arcade",
+          desc: "Point your index finger Up, Down, Left, or Right in front of the camera to steer the snake in real time.",
+          file: "day-1.html"
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "ecosim_admin_state_v2";
+    const CREDS_KEY = "ecosim_admin_creds_v2";
+    const SESSION_KEY = "ecosim_admin_auth";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState(next) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      state = next;
+      renderDashboard();
+    }
+
+    function getCreds() {
+      try {
+        const raw = localStorage.getItem(CREDS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { user: "acorebuild", pass: "ecosim2026" };
+    }
+
+    let state = loadState();
+
+    const loginCard = document.getElementById("loginCard");
+    const dashboard = document.getElementById("dashboard");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function checkAuth() {
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        loginCard.style.display = "none";
+        dashboard.style.display = "block";
+        logoutBtn.style.display = "inline-flex";
+        renderDashboard();
+      } else {
+        loginCard.style.display = "block";
+        dashboard.style.display = "none";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      const creds = getCreds();
+      if (u === creds.user && p === creds.pass) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        document.getElementById("loginError").textContent = "";
+        checkAuth();
+      } else {
+        document.getElementById("loginError").textContent = "Incorrect username or password.";
+      }
+    });
+
+    document.getElementById("loginPass").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("loginBtn").click();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      checkAuth();
+    });
+
+    function renderDashboard() {
+      document.getElementById("cfgSiteName").value = state.siteName;
+      document.getElementById("cfgCurrentDay").value = state.currentDay;
+      document.getElementById("cfgTagline").value = state.tagline;
+
+      const list = document.getElementById("gamesList");
+      const sorted = [...state.games].sort((a, b) => a.day - b.day);
+
+      list.innerHTML = sorted.map(g => `
+        <div class="game-row">
+          <div>
+            <strong>Day ${g.day}: ${g.title}</strong>
+            ${Number(state.currentDay) === g.day ? '<span class="badge-active">CURRENT DAY</span>' : ''}
+            <div style="font-size:0.78rem; color:var(--muted);">${g.category} • ${g.file}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ghost" onclick="editGame(${g.day})">Edit</button>
+            <button class="btn btn-primary" onclick="setCurrentDay(${g.day})">Set Active</button>
+            <button class="btn btn-danger" onclick="removeGame(${g.day})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("exportArea").value =
+        `const DEFAULT_DATA = ${JSON.stringify(state, null, 2)};`;
+    }
+
+    document.getElementById("saveSiteBtn").addEventListener("click", () => {
+      state.siteName = document.getElementById("cfgSiteName").value.trim() || "EcoSim";
+      state.currentDay = Math.max(1, parseInt(document.getElementById("cfgCurrentDay").value, 10) || 1);
+      state.tagline = document.getElementById("cfgTagline").value.trim();
+      saveState(state);
+      showToast("Site settings saved!");
+    });
+
+    document.getElementById("resetDayOneBtn").addEventListener("click", () => {
+      state.currentDay = 1;
+      saveState(state);
+      showToast("Current day reset to Day 1!");
+    });
+
+    window.setCurrentDay = function(day) {
+      state.currentDay = day;
+      saveState(state);
+      showToast(`Day ${day} set as current!`);
+    };
+
+    window.editGame = function(day) {
+      const g = state.games.find(item => item.day === day);
+      if (!g) return;
+      document.getElementById("gameDayIn").value = g.day;
+      document.getElementById("gameTitleIn").value = g.title;
+      document.getElementById("gameCatIn").value = g.category;
+      document.getElementById("gameFileIn").value = g.file;
+      document.getElementById("gameDescIn").value = g.desc;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.removeGame = function(day) {
+      state.games = state.games.filter(g => g.day !== day);
+      saveState(state);
+      showToast(`Day ${day} removed.`);
+    };
+
+    document.getElementById("saveGameBtn").addEventListener("click", () => {
+      const day = parseInt(document.getElementById("gameDayIn").value, 10);
+      const title = document.getElementById("gameTitleIn").value.trim();
+      const category = document.getElementById("gameCatIn").value;
+      const file = document.getElementById("gameFileIn").value.trim() || `day-${day}.html`;
+      const desc = document.getElementById("gameDescIn").value.trim();
+
+      if (!day || !title) {
+        showToast("Enter Day Number and Title");
+        return;
+      }
+
+      const idx = state.games.findIndex(g => g.day === day);
+      const entry = { day, title, category, desc, file };
+      if (idx >= 0) state.games[idx] = entry;
+      else state.games.push(entry);
+
+      state.currentDay = day;
+      saveState(state);
+
+      document.getElementById("gameDayIn").value = "";
+      document.getElementById("gameTitleIn").value = "";
+      document.getElementById("gameFileIn").value = "";
+      document.getElementById("gameDescIn").value = "";
+      showToast(`Day ${day} saved!`);
+    });
+
+    document.getElementById("copyCodeBtn").addEventListener("click", () => {
+      const area = document.getElementById("exportArea");
+      area.select();
+      navigator.clipboard.writeText(area.value);
+      showToast("DEFAULT_DATA copied!");
+    });
+
+    document.getElementById("clearLocalBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      renderDashboard();
+      showToast("Local overrides cleared.");
+    });
+
+    document.getElementById("updateCredsBtn").addEventListener("click", () => {
+      const u = document.getElementById("newCredUser").value.trim();
+      const p = document.getElementById("newCredPass").value;
+      if (!u || !p) {
+        showToast("Fill both username & password");
+        return;
+      }
+      localStorage.setItem(CREDS_KEY, JSON.stringify({ user: u, pass: p }));
+      document.getElementById("newCredUser").value = "";
+      document.getElementById("newCredPass").value = "";
+      showToast("Admin login updated!");
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>
