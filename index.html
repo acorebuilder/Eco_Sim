@@ -40,13 +40,20 @@
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
     }
 
     .container {
+      width: 100%;
       max-width: 1080px;
       margin: 0 auto;
       padding: 0 16px;
+    }
+
+    main.container {
+      flex: 1;
     }
 
     /* Header */
@@ -276,7 +283,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 18px;
-      padding-bottom: 70px;
+      padding-bottom: 56px;
     }
 
     .card {
@@ -369,6 +376,35 @@
       font-size: 0.85rem;
       display: grid;
       place-items: center;
+    }
+
+    /* Footer with Discreet Admin Dot */
+    footer {
+      border-top: 1px solid var(--surface-border);
+      background: rgba(15, 23, 42, 0.45);
+      padding: 18px 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .secret-dot {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 4px 8px;
+      color: rgba(148, 163, 184, 0.35);
+      background: transparent;
+      border: none;
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color 0.2s ease;
+    }
+
+    .secret-dot:hover,
+    .secret-dot:active {
+      color: var(--accent);
     }
 
     /* Fullscreen Game Player Modal */
@@ -605,7 +641,7 @@
         <div class="brand-badge" id="brandLogo" title="EcoSim">E</div>
         <div>
           <h1 id="siteTitleDisplay">EcoSim</h1>
-          <p id="siteTaglineDisplay">100 Days of Interactive Games & Simulations by ACoreBuild</p>
+          <p id="siteTaglineDisplay">100 Days of Interactive Games & Simulations by acorebuild</p>
         </div>
       </div>
       <div class="stats-hub">
@@ -621,8 +657,8 @@
     <section class="hero-banner">
       <div class="hero-content">
         <h2 id="heroBadge">★ CURRENT DAY 1 DROP</h2>
-        <h3 id="heroTitle">Gravity Orbit Sandbox</h3>
-        <p id="heroDesc">Tap to spawn gravitational bodies, slingshot particles into stable orbits, and explore 2D orbital mechanics.</p>
+        <h3 id="heroTitle">Gesture Neon Snake</h3>
+        <p id="heroDesc">Point your index finger Up, Down, Left, or Right in front of the camera to steer the snake in real time.</p>
         <div class="hero-actions">
           <button class="btn-hero" id="heroPlayBtn">🚀 Launch Current Day</button>
         </div>
@@ -653,6 +689,12 @@
     <section class="grid" id="gamesGrid"></section>
   </main>
 
+  <!-- Footer with Discreet Admin Dot -->
+  <footer>
+    <span>EcoSim • 100-Day Build Series by acorebuild</span>
+    <button type="button" class="secret-dot" id="footerAdminDot" aria-label="Control">•</button>
+  </footer>
+
   <!-- Fullscreen Theater Overlay -->
   <div class="player-overlay" id="playerOverlay">
     <div class="player-bar">
@@ -664,11 +706,11 @@
       </div>
     </div>
     <div class="frame-wrap">
-      <iframe id="gameFrame" allow="fullscreen; autoplay" allowfullscreen></iframe>
+      <iframe id="gameFrame" allow="fullscreen; autoplay; camera" allowfullscreen></iframe>
     </div>
   </div>
 
-  <!-- HIDDEN ADMIN PANEL (Accessible only via #admin URL hash or triple-clicking logo) -->
+  <!-- HIDDEN ADMIN PANEL -->
   <div class="admin-modal" id="adminModal">
     <div class="admin-box">
       <div class="admin-head">
@@ -716,21 +758,4 @@
         <div class="admin-section">
           <h3>2. Add / Update Daily Game</h3>
           <div class="form-grid two" style="margin-bottom: 10px;">
-            <input type="number" id="newGameDay" class="a-input" placeholder="Day Number (e.g., 1, 2)" min="1" max="100" />
-            <input type="text" id="newGameTitle" class="a-input" placeholder="Game Title" />
-            <select id="newGameCat" class="a-select">
-              <option value="Physics">Physics</option>
-              <option value="Arcade">Arcade</option>
-              <option value="Puzzle">Puzzle</option>
-              <option value="Simulation">Simulation</option>
-            </select>
-            <input type="text" id="newGameFile" class="a-input" placeholder="File name (e.g., day-1.html)" />
-          </div>
-          <textarea id="newGameDesc" class="a-textarea" rows="2" placeholder="Short game description..." style="margin-bottom:10px;"></textarea>
-          <button class="a-btn accent" id="addGameBtn">+ Save Game to EcoSim</button>
-        </div>
-
-        <!-- Manage Existing Games -->
-        <div class="admin-section">
-          <h3>3. Manage Published Games</h3>
-   
+            <input type="number" id="newGameDay" class="a-input" p
